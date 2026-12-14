@@ -1,0 +1,49 @@
+# Binaires, objets et bibliotheques
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.pdb
+*.gch
+*.d
+a.out
+/Arena
+
+# Repertoires de compilation
+bin/
+obj/
+build/
+cmake-build-*/
+Debug/
+Release/
+CMakeFiles/
+CMakeCache.txt
+
+# Code::Blocks et reglages locaux des IDE
+*.layout
+*.depend
+*.cbp.user
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Sorties de tests, couverture et fichiers temporaires
+tests/tmp/
+tests/results/
+*.gcda
+*.gcno
+*.gcov
+*.log
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+
+# Archives locales du projet
+/Arena*.zip
