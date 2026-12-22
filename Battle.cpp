@@ -1,3 +1,4 @@
+#include "Language.h"
 #include "Battle.h"
 #include <algorithm>
 #include <iostream>
@@ -15,7 +16,7 @@ void takeTurn(Character& actor, Character& target) {
         raw = actor.attack(attackType);
         if (raw == -1) {
             std::cout << actor.getName()
-                      << " : MP insuffisants. Choisissez une autre attaque.\n";
+                      << ui::message(" : MP insuffisants. Choisissez une autre attaque.\n", " : Not enough MP. Choose another attack.\n");
         }
     } while (raw == -1);
 
@@ -23,10 +24,10 @@ void takeTurn(Character& actor, Character& target) {
     const int damage = resolveDamage(raw, defense);
     target.takeDamage(damage);
 
-    std::cout << actor.getName() << " utilise " << actor.attackName(attackType)
-              << " contre " << target.getName()
-              << " | Bruts " << raw << " | Defense " << defense
-              << " | Degats " << damage << " | HP restants "
+    std::cout << actor.getName() << ui::message(" utilise ", " uses ") << actor.attackName(attackType)
+              << ui::message(" contre ", " against ") << target.getName()
+              << ui::message(" | Bruts ", " | Raw ") << raw << " | Defense " << defense
+              << ui::message(" | Degats ", " | Damage ") << damage << ui::message(" | HP restants ", " | HP left ")
               << target.getHp() << "/" << target.getMaxHp() << '\n';
 }
 
