@@ -31,4 +31,3 @@ class Character : public Audit {') | Set-Content Character.h -Encoding ascii
     Pop-Location
     Remove-Item -LiteralPath $tmp.FullName -Recurse -Force
 }
-

@@ -1,4 +1,8 @@
-# Arena | C++17 turn-based combat
+# Arena | C++17 Combat Engine and Regression Tests
+
+Explore polymorphism, smart pointers and automated failure testing in a bilingual C++17 console game.
+
+**Technology** · C++17   /   GCC   /   Standard library   /   PowerShell tests
 
 An object-oriented programming project built for an INPT course. Play against a monster, share a keyboard with a second player or carry one hero through three dungeon rooms. All game state stays in memory.
 
@@ -30,3 +34,15 @@ Useful as a supporting example for C++ maintenance and regression testing. These
 Run Arena --en and choose 2. Use attack 3 for both players until the winner is shown.
 
 [Review and test evidence](portfolio/audit-report.md) · [Deployment](portfolio/deployment.md) · [Architecture](portfolio/architecture/README.md) · [Video](portfolio/demo/walkthrough.mp4)
+
+## Evidence from local testing
+
+Compiled with GCC 14.2 and warnings as errors. PowerShell regression checks passed including four sets of 1,000 seeded runs, EOF, duels and simulated allocation failures. Three English checks also passed separately. Playwright rendered recorded stdout at 1440 × 900 and 390 × 844 and captured full HD excerpts.
+
+[Watch the 36-second walkthrough](portfolio/demo/walkthrough.mp4) · [Read the captions](portfolio/demo/script.md)
+
+Recover from an invalid menu choice | Check the winner after the final hit
+--- | ---
+![Recover from an invalid menu choice](portfolio/screenshots/02.png) | ![Check the winner after the final hit](portfolio/screenshots/05.png)
+
+![Architecture and technology](portfolio/screenshots/07-architecture.png)
