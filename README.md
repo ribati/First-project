@@ -1,79 +1,48 @@
-# Projet Arena
+# Arena | C++17 Combat Engine and Regression Tests
 
-Jeu de duel en console développé en **C++17** pour le module de programmation orientée objet de l’INPT. Choisissez vos attaques, gérez vos points de magie et affrontez un autre joueur ou les trois adversaires du Donjon.
+Explore polymorphism, smart pointers and automated failure testing in a bilingual C++17 console game.
 
-[Dépôt GitHub](https://github.com/ribati/First-project) · [Moteur de combat](Battle.cpp) · [Tests automatisés](tests/Verifier.ps1)
+**Technology** · C++17   /   GCC   /   Standard library   /   PowerShell tests
 
-## Compiler et lancer
+An object-oriented programming project built for an INPT course. Play against a monster, share a keyboard with a second player or carry one hero through three dungeon rooms. All game state stays in memory.
 
-Prérequis : Git et un compilateur g++ compatible C++17. Sous Windows, ajouter le dossier bin de MinGW au PATH.
+## Build and play
+
+From the repository root with GCC and a C++17 standard library, run
 
 ~~~sh
-git clone https://github.com/ribati/First-project.git
-cd First-project
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror main.cpp Character.cpp Hero.cpp Monster.cpp Dragon.cpp Battle.cpp -o Arena
+./Arena --en
 ~~~
 
-Sous Windows, exécuter `.\Arena.exe` dans PowerShell. Sous Linux ou macOS, exécuter `./Arena`. La compilation a été vérifiée sous Windows avec MinGW GCC 14.2.0.
+On Windows use .\Arena.exe --en from PowerShell. Omit --en for French. No packages, API keys or network are required. The [original course notes](README.fr.md) document the earlier manual ownership implementation.
 
-## Jouer
+Select 1 for a monster, 2 for two players, 3 for the dungeon or 0 to exit. Choose Sword (free), Arrow (5 MP) or Hadoken (15 MP). Both surviving characters regain 3 MP per round. Each dungeon victory restores up to 30 HP and 20 MP. Invalid choices prompt again.
 
-| Menu | Mode | Objectif |
-|---|---|---|
-| 1 | Hero vs Monster | Choisir Golem ou le dragon Atlas |
-| 2 | Hero vs Hero | Jouer à deux au même clavier |
-| 3 | Donjon | Vaincre Gobelin, Golem puis Atlas avec le même héros |
-| 0 | Quitter | Fermer le jeu |
+## Design and testing
 
-En combat, saisir **1** pour Sword (0 MP), **2** pour Arrow (5 MP) ou **3** pour Hadoken (15 MP). Le plus agile agit en premier. Si les deux combattants survivent au round, chacun récupère 3 MP. Dans le Donjon, chaque victoire rend 30 HP et 20 MP dans la limite des valeurs initiales.
+Battle.cpp resolves initiative and damage through Character references. Hero, Monster and Dragon implement combat behavior. The dungeon owns its enemies through unique_ptr. A duel returns a borrowed pointer. No saved games, mobile client or online play.
 
-## Architecture et mémoire
+Run tests/Verifier.ps1 in PowerShell with g++ on PATH. It builds temporary copies, tests both languages and instruments allocation failures and combat outcomes. Random battles can differ across runs. The scripted balance experiment uses a test-only engine and is sensitive to the standard library.
 
-- [Character](Character.h) définit les statistiques et l’interface abstraite commune.
-- [Hero](Hero.cpp) lit les choix au clavier. [Monster](Monster.cpp) tire une attaque abordable. [Dragon](Dragon.cpp) dérive de Monster et privilégie Ice Blast.
-- [Battle](Battle.cpp) orchestre les duels via des références à Character. [main.cpp](main.cpp) gère le menu et possède les ennemis du Donjon.
-- [Attacks.h](Attacks.h) centralise les coûts et [Random.h](Random.h) fournit les tirages.
+## Portfolio walkthrough
 
-Le Donjon stocke des pointeurs dans un `std::vector<Character*>`. Après une victoire, `delete` détruit l’ennemi via le destructeur virtuel, puis `erase` retire son adresse. En cas de défaite ou d’exception, `clearDungeon` libère les ennemis restants. Le pointeur renvoyé par `duel` est emprunté.
+![Wide and narrow console transcripts](portfolio/cover.png)
 
-## Lancer les tests
+Useful as a supporting example for C++ maintenance and regression testing. These are excerpts of recorded console output. The narrow view illustrates wrapping. No mobile port or online play.
 
-Depuis la racine du dépôt, avec PowerShell et g++ dans le PATH :
+Run Arena --en and choose 2. Use attack 3 for both players until the winner is shown.
 
-~~~powershell
-.\tests\Verifier.ps1
-~~~
+[Review and test evidence](portfolio/audit-report.md) · [Deployment](portfolio/deployment.md) · [Architecture](portfolio/architecture/README.md) · [Video](portfolio/demo/walkthrough.mp4)
 
-Le script compile le jeu, puis travaille sur des copies temporaires. Il appelle le véritable menu et le moteur de duel avec des entrées redirigées. Les graines fixes concernent uniquement les tests. Référence Windows x64, MinGW GCC 14.2.0. Une autre bibliothèque standard peut produire des tirages différents pour une même graine.
+## Evidence from local testing
 
-## Cas 1 • Donjon
-Menu 3, puis 3 2 2 deux fois, 3 3 3 2 2 puis 1 autant que nécessaire. Le script intercale 0 après chaque choix pour quitter dès le retour au menu. En combat ce choix invalide entraîne une nouvelle saisie sans consommer de tour. Une tentative trop chère est refusée. La séquence est fixe, même si un combat dure plus longtemps.
+Compiled with GCC 14.2 and warnings as errors. PowerShell regression checks passed including four sets of 1,000 seeded runs, EOF, duels and simulated allocation failures. Three English checks also passed separately. Playwright rendered recorded stdout at 1440 × 900 and 390 × 844 and captured full HD excerpts.
 
-Graine 1 → victoire 3/3. Graine 0 → défaite devant Atlas, 2/3. Dans les deux cas les trois ennemis sont détruits. Le jeu normal tire une nouvelle graine.
+[Watch the 36-second walkthrough](portfolio/demo/walkthrough.mp4) · [Read the captions](portfolio/demo/script.md)
 
-## Cas 2 • Non-régression et nettoyage
-Graine 42, modes 1 puis 1, 1 puis 2, et 2. Répéter Sword, vérifier le vainqueur puis quitter. Le script vérifie également le refus des saisies invalides, le minimum de dégâts, le retour -1 sans débit, la fin du flux dans chaque salle et un échec simulé de chacune des trois allocations.
+Recover from an invalid menu choice | Check the winner after the final hit
+--- | ---
+![Recover from an invalid menu choice](portfolio/screenshots/02.png) | ![Check the winner after the final hit](portfolio/screenshots/05.png)
 
-Audit.h suit les adresses allouées des combattants et compte destructions et libérations. Après chaque exécution, les compteurs doivent coïncider et le registre être vide. Les objets locaux ne sont pas propriétaires des ennemis. Le vecteur du Donjon en est seul responsable. Contrôle ciblé sur les allocations explicites du projet, sans analyse générale du tas.
-
-## Équilibrage
-Statistiques initiales, coûts, défense, régénération et bonus du Dragon inchangés. Seul Hadoken passe de 3 à 4 fois MAG dans Hero.cpp, soit 56 au lieu de 42 dégâts bruts dans tous les modes. Avec 40 MP et deux récupérations de 3, trois ultimes sont possibles. Trois coups suffisent contre 150 HP si la défense cumulée ne dépasse pas 18 et si le héros survit aux deux ripostes.
-
-Victoires sur 1 000 donjons par variante, graines 0 à 999, même séquence. Coefficients de Hadoken et Ice Blast avant bonus du Dragon.
-
-| Héros | Monstre | Victoires |
-|---|---|---|
-| 3 | 3 | 0 |
-| 3 | 2 | 0 |
-| 4 | 2 | 877 |
-| 4 | 3 | 354 |
-
-Ces résultats mesurent une stratégie précise. Pour retrouver la version initiale, remettre le coefficient 3 dans Hero.cpp et adapter le script de comparaison.
-
-## Repères pour l’oral
-- Character est abstraite par ses méthodes virtuelles pures. Elle centralise les invariants HP et MP.
-- Monster filtre les attaques abordables. Dragon hérite des noms et spécialise choix, attaque et défense. override fait vérifier la signature à la compilation.
-- Les références de takeTurn et duel évitent la copie et permettent la liaison dynamique. Le gagnant est un pointeur emprunté.
-- Une base abstraite ne peut pas être instanciée. Même avec une base concrète, copier par valeur tronquerait la partie dérivée. Le vecteur de pointeurs préserve le type réel.
-- Le destructeur virtuel permet la destruction complète via Character*. delete détruit et libère, erase retire ensuite le pointeur. clear seul ne détruit pas les objets pointés.
-- Le retour -1 entraîne une nouvelle sélection avant toute défense. Une attaque valide inflige au moins un dégât.
+![Architecture and technology](portfolio/screenshots/07-architecture.png)

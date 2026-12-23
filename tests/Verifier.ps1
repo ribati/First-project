@@ -11,6 +11,12 @@ try {
     if ($LASTEXITCODE) { throw 'Compilation du jeu' }
     '0' | .\arena.exe
     if ($LASTEXITCODE) { throw 'Lancement du jeu' }
+    $menu = @('bad','1','0','0') | .\arena.exe --en
+    if ($LASTEXITCODE -or !($menu -match 'Invalid choice') -or !($menu -match 'Opponent') -or !($menu -match 'Goodbye')) { throw 'English menu' }
+    $duel = @('2','3','3','3','3','3','0') | .\arena.exe --en
+    if ($LASTEXITCODE -or !($duel -match 'Winner : Player 1') -or ($duel -match 'End of input')) { throw 'English duel' }
+    $room = '3' | .\arena.exe --en
+    if ($LASTEXITCODE -or !($room -match 'Dungeon : room 1/3') -or !($room -match 'End of input')) { throw 'English dungeon' }
     # Instrumentation uniquement sur les copies temporaires.
     (Get-Content Character.h).Replace('class Character {','#include "Audit.h"
 class Character : public Audit {') | Set-Content Character.h -Encoding ascii

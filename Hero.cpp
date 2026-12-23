@@ -1,3 +1,4 @@
+#include "Language.h"
 #include "Hero.h"
 #include "Random.h"
 #include <iostream>
@@ -21,17 +22,17 @@ std::string Hero::attackName(int attackId) const {
 }
 
 int Hero::chooseAttack() const {
-    std::cout << getName() << " | " << getMp() << " MP disponibles\n";
+    std::cout << getName() << " | " << getMp() << ui::message(" MP disponibles\n", " MP available\n");
     for (int id = BASIC; id <= ULTIMATE; ++id) {
         std::cout << id + 1 << ") " << attackName(id)
                   << " (" << mpCost(id) << " MP)\n";
     }
 
     while (true) {
-        std::cout << "Choix (1-3) : ";
+        std::cout << ui::message("Choix (1-3) : ", "Choice (1-3) : ");
         std::string line;
         if (!std::getline(std::cin, line)) {
-            throw std::runtime_error("Fin de saisie");
+            throw std::runtime_error(ui::message("Fin de saisie", "End of input"));
         }
 
         // Lire toute la ligne permet aussi de rejeter les saisies comme 2abc.
@@ -39,14 +40,14 @@ int Hero::chooseAttack() const {
         int choice;
         char extra;
         if (!(input >> choice) || (input >> extra) || choice < 1 || choice > 3) {
-            std::cout << "Choix invalide.\n";
+            std::cout << ui::message("Choix invalide.\n", "Invalid choice.\n");
             continue;
         }
 
         // Le joueur compte a partir de 1, les identifiants commencent a 0.
         const int id = choice - 1;
         if (!canAfford(id)) {
-            std::cout << "MP insuffisants.\n";
+            std::cout << ui::message("MP insuffisants.\n", "Not enough MP.\n");
             continue;
         }
         return id;

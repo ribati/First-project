@@ -1,0 +1,3 @@
+# Arena | C++17 Turn-Based Combat and Memory Safety Tests
+
+Arena is a C++17 console game I built for an object-oriented programming course. It supports a single encounter, a shared-keyboard duel and a three-room dungeon. Players choose attacks with different magic costs, while the engine resolves initiative, defense and recovery. I added English controls alongside the original French interface and simplified enemy ownership using standard smart pointers. The tests exercise unexpected input, interruptions during a fight and failed allocations. A seeded simulation also checks how attack multipliers affect one specific strategy. This project shows how I approach existing C++ code, preserve gameplay during refactoring and verify resource cleanup on failure paths.
